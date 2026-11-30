@@ -226,6 +226,9 @@ cargo run -- --headless-diagnostics
 
 ## UI
 
+- **Responsive top bar.** On narrow windows the brand moves to its own row and
+  **Laadi uuesti**, **Värskenda Workshopi** and **Lihtvaade** move into a **⋯**
+  menu, so the logo and name are never covered by buttons.
 - **Two UI modes.** Advanced is the default and exposes mod management,
   profiles, load order, categories, diagnostics and config editing. Simple
   shows only profile cards and the Start button; open it with **Simple view**

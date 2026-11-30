@@ -231,7 +231,9 @@ switching; open it with **Simple view** in the top bar or the footer. The mode
 is remembered. Once a profile is configured, the Profiles tab offers the simple
 view once with a dismissible hint. Profile cards also expose history,
 duplication and parent sync. The mod details pane can be resized by dragging its
-left edge; double-clicking resets the width. Before launching, the app checks
+left edge; double-clicking resets the width. On narrow windows the top bar wraps
+and secondary actions move into a **⋯** menu instead of overlapping the brand.
+Before launching, the app checks
 that the game's `ModRootDirs` drive resolves to the same Workshop folder as the launcher;
 if it does not, the launch is blocked and the exact `ln -sfn` fix is shown. If
 Steam is not running, the launcher starts it and waits up to 60 seconds before

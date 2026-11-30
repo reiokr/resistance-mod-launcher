@@ -168,7 +168,7 @@
   let readmeLoading = $state(false);
   let readmeError = $state("");
   let aboutOpen = $state(false);
-  let appVersion = $state("0.3.3");
+  let appVersion = $state("0.3.4");
 
   onMount(() => {
     document.documentElement.lang = lang;
@@ -2238,8 +2238,10 @@ t("Unustada {count} käsitsi määratud kategoorianäidet? Kategooriad ise jää
     readmeError = "";
   }
 
-  function closeProfileMenus(event) {
-    for (const details of document.querySelectorAll("details.profile-menu[open]")) {
+  function closeOpenMenus(event) {
+    for (const details of document.querySelectorAll(
+      "details.profile-menu[open], details.top-menu[open]"
+    )) {
       if (!details.contains(event.target)) details.removeAttribute("open");
     }
   }
@@ -2375,7 +2377,7 @@ t("Unustada {count} käsitsi määratud kategoorianäidet? Kategooriad ise jää
   }
 </script>
 
-<svelte:window onkeydown={handleWindowKeydown} onclick={closeProfileMenus} />
+<svelte:window onkeydown={handleWindowKeydown} onclick={closeOpenMenus} />
 
 <div class="shell">
   <header class="topbar">
@@ -2448,16 +2450,38 @@ t("Unustada {count} käsitsi määratud kategoorianäidet? Kategooriad ise jää
         <option value="et">Eesti</option>
       </select>
       {#if uiMode === "advanced"}
-        <button class="ghost" onclick={load} disabled={loading || busy}>{t("Laadi uuesti")}</button>
-        <button class="ghost" onclick={refreshWorkshop} disabled={loading || busy}>
-          {t("Värskenda Workshopi")}
-        </button>
-        <button
-          class="ghost mode-toggle simple-switch"
-          onclick={() => setUiMode("simple")}
-          disabled={!snapshot}
-          title={t("Ava lihtvaade: ainult profiilid ja Start")}
-        >{t("Lihtvaade")}</button>
+        <div class="top-secondary">
+          <button class="ghost" onclick={load} disabled={loading || busy}>{t("Laadi uuesti")}</button>
+          <button class="ghost" onclick={refreshWorkshop} disabled={loading || busy}>
+            {t("Värskenda Workshopi")}
+          </button>
+          <button
+            class="ghost mode-toggle simple-switch"
+            onclick={() => setUiMode("simple")}
+            disabled={!snapshot}
+            title={t("Ava lihtvaade: ainult profiilid ja Start")}
+          >{t("Lihtvaade")}</button>
+        </div>
+        <details class="top-menu">
+          <summary title={t("Rohkem toiminguid")} aria-label={t("Rohkem toiminguid")}>⋯</summary>
+          <div
+            class="top-menu-items"
+            onclick={(event) =>
+              event.currentTarget.closest("details")?.removeAttribute("open")}
+          >
+            <button class="ghost" onclick={load} disabled={loading || busy}>
+              {t("Laadi uuesti")}
+            </button>
+            <button class="ghost" onclick={refreshWorkshop} disabled={loading || busy}>
+              {t("Värskenda Workshopi")}
+            </button>
+            <button
+              class="ghost simple-switch"
+              onclick={() => setUiMode("simple")}
+              disabled={!snapshot}
+            >{t("Lihtvaade")}</button>
+          </div>
+        </details>
         <button
           class="primary config-save"
           class:dirty={gameConfigDirty}
@@ -4510,10 +4534,13 @@ t("Unustada {count} käsitsi määratud kategoorianäidet? Kategooriad ise jää
   }
 
   .topbar {
+    position: relative;
+    z-index: 30;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
+    gap: 10px 24px;
+    flex-wrap: wrap;
     padding: 16px 22px;
     border-bottom: 1px solid #1f2937;
     background: rgba(13, 17, 23, 0.86);
@@ -4524,7 +4551,8 @@ t("Unustada {count} käsitsi määratud kategoorianäidet? Kategooriad ise jää
     display: flex;
     align-items: center;
     gap: 14px;
-    min-width: 0;
+    flex: 1 1 280px;
+    min-width: 220px;
   }
 
   .logo {
@@ -4565,8 +4593,78 @@ t("Unustada {count} käsitsi määratud kategoorianäidet? Kategooriad ise jää
     align-items: center;
     justify-content: flex-end;
     gap: 8px;
-    flex-shrink: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-shrink: 1;
     flex-wrap: wrap;
+  }
+
+  .top-actions > button,
+  .top-actions > .profile-picker,
+  .top-actions > .lang-select {
+    flex-shrink: 0;
+  }
+
+  .top-actions > button {
+    white-space: nowrap;
+  }
+
+  .top-secondary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .top-menu {
+    display: none;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .top-menu > summary {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    padding: 9px 12px;
+    border: 1px solid #2a3648;
+    border-radius: 9px;
+    background: transparent;
+    color: #d7e0ea;
+    cursor: pointer;
+  }
+
+  .top-menu > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .top-menu[open] > summary {
+    border-color: #2bb3ff;
+    color: #cfeaff;
+  }
+
+  .top-menu-items {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 210px;
+    padding: 6px;
+    border: 1px solid #263244;
+    border-radius: 9px;
+    background: #121a24;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  .top-menu-items button {
+    width: 100%;
+    text-align: left;
+    white-space: nowrap;
   }
 
   .mode-toggle {
@@ -6766,6 +6864,64 @@ t("Unustada {count} käsitsi määratud kategoorianäidet? Kategooriad ise jää
     font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
     font-size: 11px;
     overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 1280px) {
+    .topbar {
+      align-items: flex-start;
+    }
+
+    .brand {
+      flex: 1 1 100%;
+    }
+
+    .top-actions {
+      width: 100%;
+      justify-content: flex-start;
+    }
+
+    .top-secondary {
+      display: none;
+    }
+
+    .top-menu {
+      display: block;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .topbar {
+      gap: 8px 12px;
+      padding: 12px 14px;
+    }
+
+    .brand {
+      gap: 10px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      font-size: 16px;
+    }
+
+    h1 {
+      font-size: 16px;
+    }
+
+    .brand p {
+      display: none;
+    }
+
+    .top-actions {
+      gap: 6px;
+    }
+
+    .profile-picker select {
+      min-width: 120px;
+      max-width: 180px;
+    }
   }
 
   @media (max-width: 1180px) {
